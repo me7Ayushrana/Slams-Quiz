@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Quiz - SLAMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body style="display: block;">
+    <div class="quiz-container" style="margin: 2rem auto;">
+        <h1 th:text="${quiz.title}">Quiz Title</h1>
+
+        <form id="quizForm">
+            <input type="hidden" id="quizId" th:value="${quiz.id}">
+
+            <div th:each="q, iterStat : ${questions}" class="question-block">
+                <p style="font-weight: 500; font-size: 1.1rem;" th:text="${iterStat.count} + '. ' + ${q.questionText}">
+                </p>
+                <label class="option">
+                    <input type="radio" th:name="'question_' + ${q.id}" th:value="'A'" required>
+                    <span th:text="${q.optionA}"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" th:name="'question_' + ${q.id}" th:value="'B'">
+                    <span th:text="${q.optionB}"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" th:name="'question_' + ${q.id}" th:value="'C'">
+                    <span th:text="${q.optionC}"></span>
+                </label>
+                <label class="option">
+                    <input type="radio" th:name="'question_' + ${q.id}" th:value="'D'">
+                    <span th:text="${q.optionD}"></span>
+                </label>
+            </div>
+
+            <button type="submit" id="submitBtn">Submit Assessment</button>
+        </form>
+
+        <div id="results" class="glass-card" style="display: none; max-width: 100%; margin-top: 2rem;">
+            <h2 style="text-align: center;">Assessment Result</h2>
+            <p id="scoreText"
+                style="font-size: 3rem; font-weight: 800; text-align: center; margin: 1rem 0; color: var(--success);">
+            </p>
+            <button onclick="window.location.href='/dashboard'">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('quizForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Processing...';
+
+            const quizId = document.getElementById('quizId').value;
+            const answers = [];
+
+            const formData = new FormData(e.target);
+            for (let [key, value] of formData.entries()) {
+                if (key.startsWith('question_')) {
+                    answers.push({
+                        questionId: key.split('_')[1],
+                        selectedOption: value
+                    });
+                }
+            }
+
+            const payload = { quizId, answers };
+
+            try {
+                const response = await fetch('/quiz/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('quizForm').style.display = 'none';
+                    document.getElementById('results').style.display = 'block';
+                    document.getElementById('scoreText').innerText = result.score + ' / ' + payload.answers.length;
+
+                    // Trigger success animation (subtle)
+                    document.getElementById('scoreText').style.transform = 'scale(1.1)';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Submission failed. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Submit Assessment';
+            }
+        });
+    </script>
+</body>
+
+</html>

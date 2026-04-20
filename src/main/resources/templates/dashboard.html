@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Dashboard - SLAMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body style="display: block;">
+    <nav
+        style="padding: 1rem 2rem; background: var(--card-bg); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700; color: #818cf8;">SLAMS Java</span>
+        <div>
+            <span th:text="${username}" style="margin-right: 1rem; color: var(--text-muted);">User</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" style="width: auto; padding: 0.4rem 1rem; border-radius: 4px;">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="dashboard-container" style="margin: 0 auto;">
+        <h1>Your Learning Path</h1>
+
+        <div class="grid">
+            <div th:each="subject : ${subjects}" class="subject-card">
+                <h3 th:text="${subject.name}" style="margin-top: 0;">Subject Name</h3>
+                <p th:text="${subject.description}" style="color: var(--text-muted); font-size: 0.9rem;">Description</p>
+                <div th:each="topic : ${subject.topics}">
+                    <div th:each="quiz : ${topic.quizzes}" style="margin-top: 1rem;">
+                        <a th:href="@{'/quiz/' + ${quiz.id}}" class="link-text" th:text="'Take ' + ${quiz.title}"
+                            style="background: var(--glass); padding: 0.5rem; border-radius: 0.5rem; text-align: left; display: block; margin-top: 0.5rem;">
+                            Take Quiz
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${!stats.isEmpty()}" style="margin-top: 4rem;">
+            <h2>Quiz Performance</h2>
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 1rem;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid var(--glass);">
+                            <th style="padding: 1rem;">Quiz</th>
+                            <th style="padding: 1rem;">Average Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="stat : ${stats}" style="border-bottom: 1px solid rgba(255,255,255,0.02);">
+                            <td th:text="${stat[0]}" style="padding: 1rem;"></td>
+                            <td th:text="${#numbers.formatDecimal(stat[1], 1, 2)}" style="padding: 1rem;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
